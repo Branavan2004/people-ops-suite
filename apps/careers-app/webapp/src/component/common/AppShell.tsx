@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-import { Box, Button, Stack, Tooltip, Typography, useColorScheme } from "@wso2/oxygen-ui";
+import { Box, Button, Footer, Stack, Tooltip, Typography, useColorScheme } from "@wso2/oxygen-ui";
 import { Briefcase, ClipboardList, LogOut, Moon, Sun, User } from "@wso2/oxygen-ui-icons-react";
 import { Outlet, useLocation, useMatches, useNavigate } from "react-router-dom";
 
@@ -39,6 +39,10 @@ import {
 import { RootState, useAppDispatch, useAppSelector } from "@slices/store";
 import { consumeSignInStarted, noteForcedSignOut } from "@utils/profileService";
 import { dataNeededBy } from "@utils/routeData";
+
+// The pages the footer links to.
+const TERMS_OF_USE_URL = "https://choreolabs.com/terms-of-use/";
+const PRIVACY_POLICY_URL = "https://choreolabs.com/privacy-policy";
 
 // The height of the logo and the size of the word next to it, in pixels.
 const LOGO_HEIGHT = 28;
@@ -287,6 +291,17 @@ const AppShell = () => {
       <Box ref={contentRef} sx={{ flex: 1, overflowY: "auto" }}>
         <Outlet />
       </Box>
+
+      {/* Footer, pinned below the page */}
+      <Footer sx={{ flexShrink: 0, px: { xs: 1.5, sm: 2, md: 3 } }}>
+        <Footer.Copyright>© {new Date().getFullYear()} Choreo Labs LLC. All rights reserved.</Footer.Copyright>
+        <Footer.Link href={TERMS_OF_USE_URL} target="_blank" rel="noopener noreferrer">
+          Terms & Conditions
+        </Footer.Link>
+        <Footer.Link href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </Footer.Link>
+      </Footer>
     </Box>
   );
 };
