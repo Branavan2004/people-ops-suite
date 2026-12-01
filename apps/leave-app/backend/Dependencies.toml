@@ -492,7 +492,7 @@ modules = [
 [[package]]
 org = "wso2"
 name = "leave_service"
-version = "1.2.2"
+version = "1.2.3"
 dependencies = [
 	{org = "ballerina", name = "cache"},
 	{org = "ballerina", name = "crypto"},

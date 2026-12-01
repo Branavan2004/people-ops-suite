@@ -35,7 +35,10 @@ public enum LeaveType {
     COMPASSIONATE_LEAVE = "compassionate",
     OTHER_AUTHORIZED_LEAVE = "other_authorized",
     MEDICAL_LEAVE = "medical",
-    NO_PAY_LEAVE = "no-pay"
+    NO_PAY_LEAVE = "no-pay",
+    ADOPTION_LEAVE = "adoption",
+    SHARED_PARENTAL_LEAVE = "shared_parental",
+    PARENTAL_BEREAVEMENT_LEAVE = "parental_bereavement"
 }
 
 # Order by.

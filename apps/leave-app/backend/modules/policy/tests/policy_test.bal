@@ -26,6 +26,21 @@ function franceOnlyTypesAreRefusedElsewhere() {
 }
 
 @test:Config {}
+function ukOnlyTypesAreRefusedElsewhere() {
+    foreach string leaveType in ["adoption", "shared_parental", "parental_bereavement"] {
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, "UK") is ());
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, "Sri Lanka") is error);
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, "France") is error);
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, ()) is error);
+    }
+    // UK employees keep the types they already had, and still can't take France-only ones.
+    foreach string leaveType in ["casual", "maternity", "paternity", "lieu"] {
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, "UK") is ());
+    }
+    test:assertTrue(checkLeaveTypeAllowed("compassionate", "UK") is error);
+}
+
+@test:Config {}
 function onlyOtherAuthorizedNeedsTheLead() {
     test:assertTrue(needsLeadApproval("other_authorized"));
     test:assertFalse(needsLeadApproval("compassionate"));

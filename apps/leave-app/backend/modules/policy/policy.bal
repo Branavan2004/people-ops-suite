@@ -20,6 +20,15 @@ public const COMPASSIONATE = "compassionate";
 # Leave type value for Other Authorized Leave.
 public const OTHER_AUTHORIZED = "other_authorized";
 
+# Leave type value for Adoption Leave.
+public const ADOPTION = "adoption";
+
+# Leave type value for Shared Parental Leave.
+public const SHARED_PARENTAL = "shared_parental";
+
+# Leave type value for Parental Bereavement Leave.
+public const PARENTAL_BEREAVEMENT = "parental_bereavement";
+
 # Leave type value for Sick Leave.
 public const SICK = "sick";
 
@@ -28,6 +37,9 @@ const SABBATICAL = "sabbatical";
 
 # Employee location for which the France-only rules apply.
 public const FRANCE = "France";
+
+# Employee location for which the UK-only rules apply.
+public const UK = "UK";
 
 # Maximum length of a rejection reason, in characters.
 public const MAX_REJECTION_REASON_LENGTH = 500;
@@ -42,10 +54,14 @@ const STATUS_APPROVED = "APPROVED";
 #
 # + leaveType - Leave type value
 # + location - Employee location, if known
-# + return - An error if the leave type is France-only and the employee is not in France
+# + return - An error if the leave type is limited to a location the employee is not in
 public isolated function checkLeaveTypeAllowed(string leaveType, string? location) returns error? {
     if (leaveType == COMPASSIONATE || leaveType == OTHER_AUTHORIZED) && location != FRANCE {
         return error("Compassionate Leave and Other Authorized Leave are only available to employees in France.");
+    }
+    if (leaveType == ADOPTION || leaveType == SHARED_PARENTAL || leaveType == PARENTAL_BEREAVEMENT) && location != UK {
+        return error("Adoption Leave, Shared Parental Leave and Parental Bereavement Leave are only available to " +
+            "employees in the UK.");
     }
 }
 

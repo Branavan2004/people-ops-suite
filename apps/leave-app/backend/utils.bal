@@ -831,7 +831,10 @@ isolated function getOptionalMailsToNotify(string email) returns employee:Defaul
                                                                   database:ANNUAL_LEAVE,
                                                                   database:MATERNITY_LEAVE,
                                                                   database:PATERNITY_LEAVE,
-                                                                  database:LIEU_LEAVE
+                                                                  database:LIEU_LEAVE,
+                                                                  database:ADOPTION_LEAVE,
+                                                                  database:SHARED_PARENTAL_LEAVE,
+                                                                  database:PARENTAL_BEREAVEMENT_LEAVE
                                                               ]
                                                           }, 1);
 
