@@ -1062,6 +1062,9 @@ components:
       - casual
       - compassionate
       - other_authorized
+      - adoption
+      - shared_parental
+      - parental_bereavement
     MinimalEmployeeInfo:
       type: object
       description: Minimal Employee information.

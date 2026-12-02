@@ -29,15 +29,29 @@ function franceOnlyTypesAreRefusedElsewhere() {
 function ukOnlyTypesAreRefusedElsewhere() {
     foreach string leaveType in ["adoption", "shared_parental", "parental_bereavement"] {
         test:assertTrue(checkLeaveTypeAllowed(leaveType, "UK") is ());
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, "UK - TL") is ());
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, " UK ") is ());
+        test:assertTrue(checkLeaveTypeAllowed(leaveType, "UKraine") is error);
         test:assertTrue(checkLeaveTypeAllowed(leaveType, "Sri Lanka") is error);
         test:assertTrue(checkLeaveTypeAllowed(leaveType, "France") is error);
         test:assertTrue(checkLeaveTypeAllowed(leaveType, ()) is error);
     }
-    // UK employees keep the types they already had, and still can't take France-only ones.
+    // UK employees keep the types they already had, and still can't take Compassionate Leave (France only).
     foreach string leaveType in ["casual", "maternity", "paternity", "lieu"] {
         test:assertTrue(checkLeaveTypeAllowed(leaveType, "UK") is ());
     }
     test:assertTrue(checkLeaveTypeAllowed("compassionate", "UK") is error);
+}
+
+@test:Config {}
+function parentalBereavementIsAtMostTwoWeeks() {
+    test:assertTrue(checkLeaveLength("parental_bereavement", 1) is ());
+    test:assertTrue(checkLeaveLength("parental_bereavement", 14) is ());
+    test:assertTrue(checkLeaveLength("parental_bereavement", 15) is error);
+    // Shared Parental Leave and other types have no limit here.
+    test:assertTrue(checkLeaveLength("shared_parental", 70) is ());
+    test:assertTrue(checkLeaveLength("adoption", 70) is ());
+    test:assertTrue(checkLeaveLength("casual", 30) is ());
 }
 
 @test:Config {}

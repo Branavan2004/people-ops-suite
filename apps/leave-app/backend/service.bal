@@ -694,7 +694,7 @@ service http:InterceptableService / on new http:Listener(9090,
                 };
             }
 
-            // France-only leave types, checked against the employee the leave is recorded for.
+            // Location-limited leave types, checked against the employee the leave is recorded for.
             string|error employeeLocation = employee:getEmployeeLocation(employeeEmail, jwt);
             if employeeLocation is error {
                 fail error(employeeLocation.message(), employeeLocation);

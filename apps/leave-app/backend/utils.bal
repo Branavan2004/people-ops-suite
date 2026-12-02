@@ -172,7 +172,7 @@ function submitLeave(LeavePayload payload, string email, string jwt, boolean isV
             emailSubject: payload.emailSubject,
             status: APPROVED
         };
-        // France-only leave types are refused here as a 400, not via `fail` (which maps to 500).
+        // Location-limited leave types are refused here as a 400, not via `fail` (which maps to 500).
         string|error employeeLocation = employee:getEmployeeLocation(email, jwt);
         if employeeLocation is error {
             fail error(employeeLocation.message(), employeeLocation);
@@ -182,6 +182,15 @@ function submitLeave(LeavePayload payload, string email, string jwt, boolean isV
             return <http:BadRequest>{
                 body: {
                     message: leaveTypeError.message()
+                }
+            };
+        }
+        int calendarDays = <int>(time:utcDiffSeconds(validatedDateRange[1], validatedDateRange[0]) / 86400d) + 1;
+        error? leaveLengthError = policy:checkLeaveLength(payload.leaveType, calendarDays);
+        if leaveLengthError is error {
+            return <http:BadRequest>{
+                body: {
+                    message: leaveLengthError.message()
                 }
             };
         }
@@ -834,7 +843,8 @@ isolated function getOptionalMailsToNotify(string email) returns employee:Defaul
                                                                   database:LIEU_LEAVE,
                                                                   database:ADOPTION_LEAVE,
                                                                   database:SHARED_PARENTAL_LEAVE,
-                                                                  database:PARENTAL_BEREAVEMENT_LEAVE
+                                                                  database:CONGES_PAYES_LEAVE,
+                                                                  database:RTT_LEAVE
                                                               ]
                                                           }, 1);
 

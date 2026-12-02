@@ -239,6 +239,7 @@ GRANT SELECT, UPDATE ON <leave_db>.leave_attachments TO '<scheduler_user>'@'<hos
 | Sri Lanka (& others) | Casual, Maternity, Paternity, Lieu |
 | France | Congés Payés (25d, Jun–May), RTT (9d), Sick (sick note required), Compassionate, Other Authorized (lead approval), Maternity, Paternity, Lieu |
 | Spain | Annual (23d), Casual, Sick, Maternity, Paternity, Lieu |
+| UK (incl. sub-locations such as UK - TL) | Casual, Maternity, Paternity, Lieu, Adoption, Shared Parental, Parental Bereavement (max 2 weeks). Adoption, Shared Parental and Parental Bereavement are UK only. |
 
 ## Key API Endpoints
 
