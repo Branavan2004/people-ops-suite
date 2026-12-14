@@ -296,7 +296,7 @@ public isolated function leaveEventDescription(string startDate, string endDate,
     return description;
 }
 
-# Format a phone number for reading: a 10-digit local number as "077 111 2222", a +94 number as "+94 77 111 2222".
+# Format a phone number for reading: a 10-digit local number as "077 000 0000", a +94 number as "+94 77 000 0000".
 # Anything else is shown as entered.
 #
 # + number - Phone number, as entered

@@ -36,11 +36,11 @@ function theLayoutHoldsTheTitleLabelAndContent() {
 @test:Config {}
 function theHandoverPanelListsEachPerson() {
     string html = handoverPanel([
-        {name: "Jane", email: "jane@wso2.com", note: "Payroll <approvals>"},
-        {name: "John", email: "john@wso2.com", note: "  "}
+        {name: "Jane", email: "jane@example.com", note: "Payroll <approvals>"},
+        {name: "John", email: "john@example.com", note: "  "}
     ]);
     test:assertTrue(html.includes("While I&#39;m out, please reach"));
-    test:assertTrue(html.includes("mailto:jane@wso2.com"));
+    test:assertTrue(html.includes("mailto:jane@example.com"));
     test:assertTrue(html.includes("Payroll &lt;approvals&gt;"), "notes are escaped");
     test:assertTrue(html.includes(">John<"));
     test:assertEquals(handoverPanel([]), "", "no panel without people");
@@ -48,9 +48,9 @@ function theHandoverPanelListsEachPerson() {
 
 @test:Config {}
 function theEmergencyPanelDialsTheDigits() {
-    string html = emergencyPanel(" +94 (77) 123-4567 ");
-    test:assertTrue(html.includes("tel:+94771234567"));
-    test:assertTrue(html.includes(">+94 (77) 123-4567<"));
+    string html = emergencyPanel(" +44 (20) 7946-0958 ");
+    test:assertTrue(html.includes("tel:+442079460958"));
+    test:assertTrue(html.includes(">+44 (20) 7946-0958<"));
     test:assertEquals(emergencyPanel(()), "");
     test:assertEquals(emergencyPanel("  "), "");
 }
