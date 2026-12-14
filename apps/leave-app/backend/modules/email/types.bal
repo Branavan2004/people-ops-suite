@@ -60,3 +60,13 @@ public type LeavePayload record {|
 public type LeaveResponse record {|
     *database:LeaveResponse;
 |};
+
+# A person taking over part of the applicant's work during a leave, as shown in an email.
+public type HandoverDetails record {|
+    # Name of the person taking over
+    string name;
+    # Work email of the person taking over
+    string email;
+    # Short note on the work they take over
+    string note;
+|};

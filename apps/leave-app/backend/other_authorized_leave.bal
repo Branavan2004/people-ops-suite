@@ -33,9 +33,12 @@ const OTHER_AUTHORIZED_ALERT_HEADER = "Other Authorized Leave";
 #
 # + input - Leave input
 # + jwt - JWT token of the applicant
+# + handover - Responsibility handover and emergency contact number. They go only into the email to the lead; the
+# people taking over are not notified and are not saved with the leave
 # + return - Ok when the request is saved, BadRequest if the applicant has no reporting lead, otherwise
 # InternalServerError
-function submitForApproval(LeaveInput input, string jwt) returns http:Ok|http:BadRequest|http:InternalServerError {
+function submitForApproval(LeaveInput input, string jwt, LeaveHandover handover)
+    returns http:Ok|http:BadRequest|http:InternalServerError {
     do {
         employee:Employee & readonly applicant = check employee:getEmployee(input.email);
         // A blank lead from HR counts as none, as it does on withdrawal and in the scheduler.
@@ -75,7 +78,9 @@ function submitForApproval(LeaveInput input, string jwt) returns http:Ok|http:Ba
                 leave.endDate,
                 leave.numberOfDays ?: 0.0,
                 input?.comment,
-                otherAuthorizedApprovalUrl
+                otherAuthorizedApprovalUrl,
+                handover.handovers,
+                handover.emergencyContact
         );
         _ = start sendOtherAuthorizedLeaveEmail(approvalRequest.cloneReadOnly(),
                 [leadEmail, input.email].cloneReadOnly());

@@ -87,7 +87,7 @@ isolated function createSabbaticalLeaveEventInCalendar(string email, SabbaticalL
 function processSabbaticalLeaveRequest(SabbaticalProcessPayload payload)
     returns error? {
     var {action, applicantEmail, approverEmail, leaveStartDate, leaveEndDate, leaveId, location, comment,
-    numberOfDays} = payload;
+    numberOfDays, handovers, emergencyContact} = payload;
     string[]|error recipients = getRecipientsForSabbaticalNotifications(applicantEmail, approverEmail);
     string[] recipientsList;
     if recipients is string[] {
@@ -180,6 +180,12 @@ function processSabbaticalLeaveRequest(SabbaticalProcessPayload payload)
                                                                                     ADDITIONAL_COMMENT:
                                                                                         (comment is () || comment is "")
                                                                                         ? "N/A" : comment,
+                                                                                    HANDOVER:
+                                                                                        email:getHandoverListHtml(
+                                                                                            handovers),
+                                                                                    EMERGENCY_CONTACT:
+                                                                                        email:escapeHtml(
+                                                                                            emergencyContact ?: "N/A"),
                                                                                     YEAR: year,
                                                                                     LEAVE_APP_URL:
                                                                                     sabbaticalLeaveApprovalUrl

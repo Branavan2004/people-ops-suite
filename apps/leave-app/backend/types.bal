@@ -14,6 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 import leave_service.database;
+import leave_service.email;
 import leave_service.employee;
 
 # Holiday.
@@ -289,6 +290,10 @@ public type SabbaticalProcessPayload record {|
     float? numberOfDays = ();
     # Leave ID
     int? leaveId = ();
+    # People taking over the applicant's work, for the application email only
+    email:HandoverDetails[] handovers = [];
+    # Emergency contact number, for the application email only
+    string? emergencyContact = ();
 |};
 
 # Application configurations.
@@ -366,3 +371,9 @@ public enum Status {
     REJECTED,
     CANCELLED
 }
+
+# People taking over an applicant's work who are on leave during the applicant's leave.
+public type HandoverAvailability record {|
+    # Emails of those with an approved or pending leave in the period
+    string[] onLeave;
+|};

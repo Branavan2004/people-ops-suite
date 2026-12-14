@@ -388,6 +388,19 @@ public type LeavePayload record {|
     boolean isPublicComment = false;
     # Subject of email notification
     string? emailSubject = ();
+    # People taking over the applicant's work during the leave. Sent in the leave email and calendar event (or the
+    # lead's approval email), never saved with the leave
+    Handover[] handovers = [];
+    # Number to reach the applicant on in an emergency. Sent like the handovers, never saved with the leave
+    string? emergencyContact = ();
+|};
+
+# A person taking over part of the applicant's work during a leave.
+public type Handover record {|
+    # Work email of the person taking over
+    string email;
+    # Short note on the work they take over, e.g. "Payroll approvals for December"
+    string note;
 |};
 
 # Leave entity record.

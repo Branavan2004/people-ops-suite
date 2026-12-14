@@ -2310,6 +2310,34 @@ public final string sabbaticalApplicationTemplate = string `
                                   "
                                 >
                                   <strong
+                                    >Responsibility Handover: </strong>
+                                  <!-- [HANDOVER] -->
+                                </p>
+                              </li>
+                              <li>
+                                <p
+                                  style="
+                                    font-family: 'Roboto', Helvetica, sans-serif;
+                                    font-size: 17px;
+                                    color: #465868;
+                                    text-align: left;
+                                  "
+                                >
+                                  <strong
+                                    >Emergency Contact Number: </strong>
+                                  <!-- [EMERGENCY_CONTACT] -->
+                                </p>
+                              </li>
+                              <li>
+                                <p
+                                  style="
+                                    font-family: 'Roboto', Helvetica, sans-serif;
+                                    font-size: 17px;
+                                    color: #465868;
+                                    text-align: left;
+                                  "
+                                >
+                                  <strong
                                     >Reporting Lead: </strong
                                   >
                                   <!-- [LEAD_EMAIL] -->

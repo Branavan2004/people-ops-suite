@@ -122,7 +122,9 @@ isolated function checkIfLeaveAllowedToCancel(LeaveResponse leave) returns boole
 # + email - Employee email
 # + leave - Created leave
 # + calendarEventId - UUID to be used for event
-isolated function createLeaveEventInCalendar(string email, LeaveResponse leave, string calendarEventId) {
+# + handover - Responsibility handover and emergency contact number to show in the event description, if any
+isolated function createLeaveEventInCalendar(string email, LeaveResponse leave, string calendarEventId,
+        (readonly & LeaveHandover)? handover = ()) {
 
     final LeaveResponse {id, periodType, isMorningLeave, startDate, endDate, location} = leave;
     string startDateString = getDateStringFromTimestamp(startDate);
@@ -154,7 +156,10 @@ isolated function createLeaveEventInCalendar(string email, LeaveResponse leave, 
             email,
             {
                 summary,
-                description: summary,
+                description: handover is ()
+                    ? summary
+                    : getLeaveEventDescription(summary, startDateString, endDateString, handover,
+                            periodType is database:HALF_DAY_LEAVE ? (isMorningLeave == true ? "morning" : "afternoon") : ()),
                 colorId: "4",
                 'start: startTime,
                 end: endTime,
