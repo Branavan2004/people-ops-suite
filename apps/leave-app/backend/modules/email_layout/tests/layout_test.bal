@@ -54,3 +54,11 @@ function theEmergencyPanelDialsTheDigits() {
     test:assertEquals(emergencyPanel(()), "");
     test:assertEquals(emergencyPanel("  "), "");
 }
+
+@test:Config {}
+function aHeadingReplacesTheSubjectAsTheHeroTitle() {
+    string page = renderEmail("[Leave App] Amy will be on leave on Tue, 15 Dec 2026", "Leave notification",
+            "<p>Amy has cancelled the leave.</p>", 2026, "Leave cancelled <now>");
+    test:assertTrue(page.includes("Leave cancelled &lt;now&gt;"));
+    test:assertFalse(page.includes("Amy will be on leave"));
+}

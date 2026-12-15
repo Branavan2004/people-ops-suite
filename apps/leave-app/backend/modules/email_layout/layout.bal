@@ -57,9 +57,11 @@ public isolated function heroTitle(string subject) returns string =>
 # + eyebrow - Short label above the title, e.g. "Leave notification"
 # + content - The email's content, as HTML. Inserted as given, so it must already be safe HTML
 # + year - Year for the copyright line
+# + heading - Hero title to show in place of the subject, e.g. when the subject is kept from an earlier email
 # + return - The complete HTML document
-public isolated function renderEmail(string subject, string eyebrow, string content, int year) returns string {
-    string title = escapeHtml(heroTitle(subject));
+public isolated function renderEmail(string subject, string eyebrow, string content, int year, string? heading = ())
+    returns string {
+    string title = escapeHtml(heading ?: heroTitle(subject));
     string label = escapeHtml(eyebrow);
     return string `<!DOCTYPE html>
 <html lang="en" dir="ltr" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">

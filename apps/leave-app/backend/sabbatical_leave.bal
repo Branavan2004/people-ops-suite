@@ -179,7 +179,7 @@ function processSabbaticalLeaveRequest(SabbaticalProcessPayload payload)
                                                                                     LEAVE_END_DATE: leaveEndDate,
                                                                                     ADDITIONAL_COMMENT:
                                                                                         (comment is () || comment is "")
-                                                                                        ? "N/A" : comment,
+                                                                                        ? "N/A" : email:escapeHtml(comment),
                                                                                     HANDOVER:
                                                                                         email:getHandoverListHtml(
                                                                                             handovers),

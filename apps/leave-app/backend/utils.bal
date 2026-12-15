@@ -216,8 +216,8 @@ function submitLeave(LeavePayload payload, string email, string jwt, boolean isV
                 }
             };
         }
-        // Who takes over the applicant's work is required for every leave. It goes into the emails and the calendar
-        // event only, and is never saved with the leave.
+        // Who takes over the applicant's work, if given. It goes into the emails and the calendar event only, and is
+        // never saved with the leave.
         LeaveHandover|http:BadRequest resolvedHandover = resolveLeaveHandover(payload.handovers,
                 payload.emergencyContact, email);
         if resolvedHandover is http:BadRequest {
@@ -243,16 +243,18 @@ function submitLeave(LeavePayload payload, string email, string jwt, boolean isV
                 check email:generateContentForLeave(jwt, email, payload), handover.handovers,
                 handover.emergencyContact);
         final readonly & string calendarEventId = createUuidForCalendarEvent();
-        // The people taking over get the leave email. They are saved with the other recipients, so they also get the
-        // cancellation email.
         final readonly & string[]|error allRecipientsForUser = getAllEmailRecipientsForUser(
                     email,
-                [...payload.emailRecipients, ...getHandoverEmails(handover)],
+                payload.emailRecipients,
                 jwt
             );
         if allRecipientsForUser is error {
             fail error(allRecipientsForUser.message(), allRecipientsForUser);
         }
+        // The people taking over are sent the leave email, but not saved with its recipients: that list is offered
+        // again on the applicant's next leave.
+        final readonly & string[] leaveEmailRecipients = withHandoverRecipients(allRecipientsForUser, handover)
+            .cloneReadOnly();
         final readonly & string? comment = payload.comment;
 
         payload.emailSubject = emailContentForLeave.subject;
@@ -282,11 +284,11 @@ function submitLeave(LeavePayload payload, string email, string jwt, boolean isV
 
         future<error?> notificationFuture = start email:sendLeaveNotification(
                     emailContentForLeave,
-                allRecipientsForUser
+                leaveEmailRecipients
             );
         _ = start createLeaveEventInCalendar(email, leaveResponse, calendarEventId, handover);
         if comment is string && !checkIfEmptyString(comment) {
-            string[] commentRecipients = allRecipientsForUser;
+            string[] commentRecipients = leaveEmailRecipients;
             if !payload.isPublicComment {
                 commentRecipients = check getPrivateRecipientsForUser(
                             email,

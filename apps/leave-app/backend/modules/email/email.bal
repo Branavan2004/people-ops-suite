@@ -35,9 +35,10 @@ final string appName = isDebug ? APP_NAME_DEV : APP_NAME;
 # + body - Email body
 # + recipients - Email recipients
 # + template - Email template (Base64 encoded HTML content).
+# + title - Heading at the top of the email, if it should differ from the subject
 # + return - Error if sending the email fails
 public isolated function processEmailNotification(string alertHeader, string subject, map<string> body,
-        string[] recipients, string? template = ()) returns error? {
+        string[] recipients, string? template = (), string? title = ()) returns error? {
 
     if !emailNotificationsEnabled {
         log:printInfo("Email notifications are disabled. Skipping the email alert.");
@@ -48,7 +49,7 @@ public isolated function processEmailNotification(string alertHeader, string sub
 
     // Build HTML email content: the content in the Leave App layout.
     string htmlContent = email_layout:renderEmail(subject, getEmailEyebrow(alertHeader), body.get("CONTENT"),
-            time:utcToCivil(time:utcNow()).year);
+            time:utcToCivil(time:utcNow()).year, title);
 
     // Base64 encode the HTML content
     string encodedTemplate;
@@ -97,7 +98,7 @@ public isolated function sendLeaveNotification(EmailNotificationDetails details,
         ALERT_TYPE: ALERT_HEADER,
         CONTENT: details.body
     };
-    check processEmailNotification(ALERT_HEADER, details.subject, body, emailRecipients);
+    check processEmailNotification(ALERT_HEADER, details.subject, body, emailRecipients, title = details.title);
 }
 
 # Send an email alert to the given recipients when an additional comment is added to a leave.
@@ -113,7 +114,7 @@ public isolated function sendAdditionalComment(EmailNotificationDetails details,
         ALERT_TYPE: ALERT_HEADER,
         CONTENT: details.body
     };
-    check processEmailNotification(ALERT_HEADER, details.subject, body, emailRecipients);
+    check processEmailNotification(ALERT_HEADER, details.subject, body, emailRecipients, title = details.title);
 }
 
 # Generate the email content for a leave.
@@ -175,6 +176,10 @@ public isolated function generateContentForLeave(string token, string employeeEm
         }
     }
 
+    // A cancellation keeps the original subject, so it threads with the leave email; the heading says what happened.
+    if isCancel {
+        notificationDetails.title = LEAVE_CANCELLED_TITLE;
+    }
     return notificationDetails.cloneReadOnly();
 }
 
@@ -299,12 +304,14 @@ public isolated function generateContentForAdditionalComment(string subject, str
 
     string body = string `
             <p>
-                Additional Comment: ${additionalComment}
+                Additional Comment: ${escapeHtml(additionalComment)}
             <p>
         `;
+    // The subject is the leave email's, so the comment threads with it; the heading says what this email is.
     return {
         subject,
-        body
+        body,
+        title: ADDITIONAL_COMMENT_TITLE
     };
 }
 
@@ -471,7 +478,8 @@ public isolated function withHandoverSection(EmailNotificationDetails details, H
 
     return {
         subject: details.subject,
-        body: details.body + getHandoverSection(handovers, emergencyContact)
+        body: details.body + getHandoverSection(handovers, emergencyContact),
+        title: details.title
     };
 }
 

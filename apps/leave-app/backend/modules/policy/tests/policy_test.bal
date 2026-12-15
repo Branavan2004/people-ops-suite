@@ -241,3 +241,11 @@ function phoneNumbersAreSpacedForReading() {
     test:assertEquals(formatPhoneNumber("070 000 000"), "070 000 000");
     test:assertEquals(formatPhoneNumber("ext. 4455"), "ext. 4455");
 }
+
+@test:Config {}
+function recipientsAreAddedOnceEach() {
+    test:assertEquals(addRecipients(["lead@example.com", "team@example.com"],
+            ["john@example.com", "LEAD@example.com", "john@example.com"]),
+            ["lead@example.com", "team@example.com", "john@example.com"]);
+    test:assertEquals(addRecipients([], []), []);
+}

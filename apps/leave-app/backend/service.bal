@@ -555,7 +555,8 @@ service http:InterceptableService / on new http:Listener(9090,
                     };
                 }
 
-                // The handover goes only into the application email to the lead and People Operations.
+                // The handover, if given, goes only into the application email (People Operations, the applicant
+                // and the leads).
                 LeaveHandover|http:BadRequest handover = resolveLeaveHandover(payload.handovers,
                         payload.emergencyContact, email);
                 if handover is http:BadRequest {
@@ -820,9 +821,9 @@ service http:InterceptableService / on new http:Listener(9090,
                     }
                 };
             }
-            // People Operations may leave out the handover when recording leave the employee has already taken.
+            // The handover is optional here too: People Operations may record leave the employee has already taken.
             LeaveHandover|http:BadRequest resolvedHandover = resolveLeaveHandover(payload.handovers,
-                    payload.emergencyContact, employeeEmail, isRequired = false);
+                    payload.emergencyContact, employeeEmail);
             if resolvedHandover is http:BadRequest {
                 return resolvedHandover;
             }
@@ -850,12 +851,16 @@ service http:InterceptableService / on new http:Listener(9090,
             final readonly & string calendarEventId = createUuidForCalendarEvent();
             final readonly & string[]|error allRecipientsForUser = getAllEmailRecipientsForUser(
                         employeeEmail,
-                    [...payload.emailRecipients, ...getHandoverEmails(handover)],
+                    payload.emailRecipients,
                     jwt
                 );
             if allRecipientsForUser is error {
                 fail error(allRecipientsForUser.message(), allRecipientsForUser);
             }
+            // The people taking over are sent the leave email, but not saved with its recipients: that list is
+            // offered again on the employee's next leave.
+            final readonly & string[] leaveEmailRecipients = withHandoverRecipients(allRecipientsForUser, handover)
+                .cloneReadOnly();
             final readonly & string? comment = payload.comment;
 
             leavePayload.emailSubject = emailContentForLeave.subject;
@@ -888,11 +893,11 @@ service http:InterceptableService / on new http:Listener(9090,
 
             future<error?> notificationFuture = start email:sendLeaveNotification(
                         emailContentForLeave,
-                    allRecipientsForUser
+                    leaveEmailRecipients
                 );
             _ = start createLeaveEventInCalendar(employeeEmail, leaveResponse, calendarEventId, handover);
             if comment is string && !checkIfEmptyString(comment) {
-                string[] commentRecipients = allRecipientsForUser;
+                string[] commentRecipients = leaveEmailRecipients;
                 if !payload.isPublicComment {
                     commentRecipients = check getPrivateRecipientsForUser(
                                 employeeEmail,
@@ -1315,8 +1320,9 @@ service http:InterceptableService / on new http:Listener(9090,
     }
 
     # Find which of the people chosen to take over an applicant's work are on leave between two dates, so the leave
-    # form can warn the applicant. The leave can still be submitted. Only the emails are returned, not the leave types
-    # or dates.
+    # form can warn the applicant. The leave can still be submitted. Only approved, non-sabbatical leave counts (what
+    # the team leave email already shares), the range is at most a year, and only the emails are returned, not the
+    # leave types or dates.
     #
     # + ctx - Request context
     # + emails - Emails of the people taking over
@@ -1356,6 +1362,16 @@ service http:InterceptableService / on new http:Listener(9090,
                 return <http:BadRequest>{
                     body: {
                         message: ERR_MSG_INVALID_DATE_FORMAT
+                    }
+                };
+            }
+            // At most the length of one leave application, so the check can't be used to read a long stretch of
+            // someone's leave at once.
+            [time:Utc, time:Utc] [rangeStart, rangeEnd] = dateRange;
+            if time:utcDiffSeconds(rangeEnd, rangeStart) > <decimal>(MAX_HANDOVER_AVAILABILITY_DAYS * 24 * 60 * 60) {
+                return <http:BadRequest>{
+                    body: {
+                        message: string `The dates can span at most ${MAX_HANDOVER_AVAILABILITY_DAYS} days.`
                     }
                 };
             }

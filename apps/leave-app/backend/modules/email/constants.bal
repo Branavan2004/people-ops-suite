@@ -18,6 +18,11 @@ public const ALERT_HEADER = "Leave Submission/Cancellation";
 public const APP_NAME_DEV = "Leave Backend Service (Development)";
 public const APP_NAME = "Leave Backend Service";
 
+# Heading of a cancellation email, whose subject is kept from the leave email so the two thread together.
+const LEAVE_CANCELLED_TITLE = "Leave cancelled";
+# Heading of an additional comment email, whose subject is kept from the leave email.
+const ADDITIONAL_COMMENT_TITLE = "New comment on a leave";
+
 // Regex
 final string:RegExp & readonly REGEX_DATE_YYYY_MM_DD = re `^\d{4}-\d{2}-\d{2}`;
 final string:RegExp & readonly REGEX_EMAIL_DOMAIN = re `^[a-zA-Z][a-zA-Z0-9_\-\.]+@ws[o|0]2\.com$`;

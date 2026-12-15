@@ -41,6 +41,9 @@ public type EmailNotificationDetails record {|
     string subject;
     # Email body
     string body;
+    # Heading shown at the top of the email. Defaults to the subject; set it when the subject is kept from an earlier
+    # email (so replies thread together) but no longer describes this one, e.g. a cancellation
+    string? title = ();
 |};
 
 # Employee record.

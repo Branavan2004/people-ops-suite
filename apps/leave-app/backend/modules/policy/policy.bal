@@ -380,3 +380,24 @@ isolated function dayName(int year, int month, int day) returns string {
     int weekday = (y + y / 4 - y / 100 + y / 400 + offsets[month - 1] + day) % 7;
     return DAY_NAMES[weekday];
 }
+
+# Add people to a list of email recipients, once each and ignoring case, keeping the order.
+#
+# + recipients - The recipients so far
+# + extra - People to add
+# + return - The recipients followed by those in extra who are not already among them
+public isolated function addRecipients(string[] recipients, string[] extra) returns string[] {
+    map<true> present = {};
+    foreach string recipient in recipients {
+        present[recipient.toLowerAscii()] = true;
+    }
+    string[] all = [...recipients];
+    foreach string email in extra {
+        string key = email.toLowerAscii();
+        if !present.hasKey(key) {
+            present[key] = true;
+            all.push(email);
+        }
+    }
+    return all;
+}
