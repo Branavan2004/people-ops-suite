@@ -374,6 +374,6 @@ public enum Status {
 
 # People taking over an applicant's work who are on leave during the applicant's leave.
 public type HandoverAvailability record {|
-    # Emails of those with an approved or pending leave in the period
+    # Emails of those with an approved leave, other than sabbatical, in the period
     string[] onLeave;
 |};
