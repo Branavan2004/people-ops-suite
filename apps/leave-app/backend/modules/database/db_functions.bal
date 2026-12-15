@@ -33,6 +33,17 @@ public isolated function getLeaves(LeaveFilter filter, int? 'limit = (), int? of
         select toLeave(leave);
 }
 
+# Get the distinct emails of the employees with a leave that matches the filter. Unlike getLeaves, the result has no
+# row limit.
+#
+# + filter - Leave filter
+# + return - Emails, or an error on failure
+public isolated function getLeaveEmails(LeaveFilter filter) returns string[]|error {
+    stream<record {|string email;|}, sql:Error?> resultStream = leaveDbClient->query(getLeaveEmailsQuery(filter));
+    return from record {|string email;|} row in resultStream
+        select row.email;
+}
+
 # Get a leave from database with the given id.
 #
 # + id - Leave ID

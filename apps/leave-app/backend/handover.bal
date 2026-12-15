@@ -141,16 +141,16 @@ function getHandoverPeopleOnLeave(string[] emails, string startDate, string endD
     if emails.length() == 0 {
         return [];
     }
-    database:Leave[] leaves = check database:getLeaves({
-                                                          emails,
-                                                          startDate,
-                                                          endDate,
-                                                          statuses: [database:APPROVED],
-                                                          excludedLeaveTypes: [database:SABBATICAL_LEAVE]
-                                                      });
+    string[] emailsOnLeave = check database:getLeaveEmails({
+                                                               emails,
+                                                               startDate,
+                                                               endDate,
+                                                               statuses: [database:APPROVED],
+                                                               excludedLeaveTypes: [database:SABBATICAL_LEAVE]
+                                                           });
     map<true> onLeave = {};
-    foreach database:Leave leave in leaves {
-        onLeave[leave.email.toLowerAscii()] = true;
+    foreach string email in emailsOnLeave {
+        onLeave[email.toLowerAscii()] = true;
     }
     map<true> listed = {};
     string[] result = [];

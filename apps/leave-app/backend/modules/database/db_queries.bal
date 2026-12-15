@@ -63,8 +63,24 @@ isolated function getCommonLeaveQuery() returns sql:ParameterizedQuery => `
 isolated function getLeavesQuery(LeaveFilter filter, int? 'limit = (), int? offset = ())
     returns sql:ParameterizedQuery {
 
-    sql:ParameterizedQuery mainQuery = getCommonLeaveQuery();
+    sql:ParameterizedQuery sqlQuery = buildSqlQuery(getCommonLeaveQuery(), getLeaveFilterQueries(filter));
+    sql:ParameterizedQuery orderBy = filter?.orderBy == ASC ? `ASC` : `DESC`;
+    return sql:queryConcat(sqlQuery, ` ORDER BY created_date `, orderBy,
+            ` LIMIT ${'limit ?: MAXIMUM_LIMIT_VALUE} OFFSET ${offset ?: 0}`);
+}
 
+# Query to fetch the distinct emails of the employees with a leave that matches the filter. It has no row limit.
+#
+# + filter - Query filter
+# + return - Select query fetch the emails
+isolated function getLeaveEmailsQuery(LeaveFilter filter) returns sql:ParameterizedQuery =>
+    buildSqlQuery(`SELECT DISTINCT email FROM leave_submissions`, getLeaveFilterQueries(filter));
+
+# Build the conditions of a leave query from a filter.
+#
+# + filter - Query filter
+# + return - Conditions to join with AND
+isolated function getLeaveFilterQueries(LeaveFilter filter) returns sql:ParameterizedQuery[] {
     sql:ParameterizedQuery[] filterQueries = [];
 
     string[]? emails = filter?.emails;
@@ -102,11 +118,7 @@ isolated function getLeavesQuery(LeaveFilter filter, int? 'limit = (), int? offs
         filterQueries.push(
             sql:queryConcat(`leave_type NOT IN (`, sql:arrayFlattenQuery(excludedLeaveTypes), `)`));
     }
-
-    sql:ParameterizedQuery sqlQuery = buildSqlQuery(mainQuery, filterQueries);
-    sql:ParameterizedQuery orderBy = filter?.orderBy == ASC ? `ASC` : `DESC`;
-    return sql:queryConcat(sqlQuery, ` ORDER BY created_date `, orderBy,
-            ` LIMIT ${'limit ?: MAXIMUM_LIMIT_VALUE} OFFSET ${offset ?: 0}`);
+    return filterQueries;
 }
 
 # Query to insert leave to the database.
